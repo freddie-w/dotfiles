@@ -1,5 +1,6 @@
 # Shell
 brew "git"
+brew "git-delta"
 brew "mise"
 brew "zoxide"
 brew "zsh-autosuggestions"

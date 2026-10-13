@@ -1,0 +1,9 @@
+# Git settings shared across machines, linked to ~/.config/git/config. Identity stays
+# in ~/.gitconfig, which Git reads as well.
+[core]
+	pager = delta
+[interactive]
+	diffFilter = delta --color-only
+[delta]
+	navigate = true
+	line-numbers = true

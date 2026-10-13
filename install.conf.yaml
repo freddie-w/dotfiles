@@ -7,6 +7,9 @@
 - link:
     ~/.config/nvim: nvim
     ~/.config/lazygit: lazygit
+    ~/.config/git/config:
+      path: git/config
+      create: true
     ~/.zshrc: .zshrc
     ~/.zshrc.d: zshrc.d
     ~/.tmux.conf: tmux.conf
