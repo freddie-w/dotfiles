@@ -52,3 +52,24 @@ fnpm() {
   script=$(jq -r ".scripts | keys[]" package.json | fzf --preview "jq -r \".scripts.\\\"{}\\\"\" package.json")
   [ -n "$script" ] && npm run "$script"
 }
+
+# copy files (e.g. a repo's .env into its worktree): pick sources, then a
+# destination under cwd. Sources come from `fcp <dir>`, else the current repo's
+# main checkout, else $FCP_ROOT (default ~/Projects).
+# Searches hidden and gitignored files, since that's where .env files are,
+# but skips caches, dependencies and agent worktrees (copies of whole repos).
+fcp() {
+  local root=$1
+  [[ -z $root ]] && root=$(git worktree list --porcelain 2>/dev/null | sed -n '1s/^worktree //p')
+  [[ -z $root ]] && root=${FCP_ROOT:-$HOME/Projects}
+  root=${root%/}
+  local -a skip=(--exclude .git --exclude node_modules --exclude .venv --exclude __pycache__ --exclude ".*cache" --exclude worktrees --exclude dist --exclude build)
+  local -a files
+  files=("${(@f)$(fd --type f --hidden --no-ignore $skip --base-directory "$root" |
+    fzf -m --prompt "copy from $root/ > " --preview "bat --color=always --style=numbers -- ${(q)root}/{}")}")
+  [[ -z ${files[1]} ]] && return 1
+  local dest
+  dest=$({ echo .; fd --type d --hidden $skip; } |
+    fzf +m --prompt "copy to > " --preview "ls -A {}") || return 1
+  cp -iv -- "${files[@]/#/$root/}" "$dest/"
+}
