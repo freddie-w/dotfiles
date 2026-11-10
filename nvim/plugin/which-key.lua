@@ -3,6 +3,6 @@ vim.pack.add {
 }
 
 require('which-key').setup {
-  delay = 100,
+  delay = 500,
   icons = { mappings = vim.g.have_nerd_font },
 }
