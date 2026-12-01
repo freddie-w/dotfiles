@@ -16,8 +16,6 @@ brew "wget"
 # Node (fallback; mise manages the active version, see mise/global.toml)
 brew "node"
 
-# Languages
-
 # Editor
 brew "neovim"
 brew "ripgrep"
