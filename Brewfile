@@ -17,7 +17,6 @@ brew "wget"
 brew "node"
 
 # Languages
-brew "go"
 
 # Editor
 brew "neovim"
