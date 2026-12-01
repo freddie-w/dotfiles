@@ -40,10 +40,23 @@ fwt() {
     [ -n "$dir" ] && cd "$dir"
 }
 
+# Use the local override, the conventional projects directory, or cwd.
+_project_root() {
+  if [[ -n $PROJECTS_DIR ]]; then
+    print -r -- "$PROJECTS_DIR"
+  elif [[ -d $HOME/Projects ]]; then
+    print -r -- "$HOME/Projects"
+  else
+    print -r -- "$PWD"
+  fi
+}
+
 # cd into a project
 frepo() {
-  local dir
-  dir=$(ls -d ~/Projects/*/ | fzf +m --preview "ls {}") && cd "$dir"
+  local root=$(_project_root) dir
+  local -a dirs=("$root"/*(/N))
+  (( ${#dirs} )) || return 1
+  dir=$(printf '%s\n' "${dirs[@]}" | fzf +m --preview "ls {}") && cd -- "$dir"
 }
 
 # npm scripts picker
@@ -55,13 +68,13 @@ fnpm() {
 
 # copy files (e.g. a repo's .env into its worktree): pick sources, then a
 # destination under cwd. Sources come from `fcp <dir>`, else the current repo's
-# main checkout, else $FCP_ROOT (default ~/Projects).
+# main checkout, else $FCP_ROOT or the configured projects directory.
 # Searches hidden and gitignored files, since that's where .env files are,
 # but skips caches, dependencies and agent worktrees (copies of whole repos).
 fcp() {
   local root=$1
   [[ -z $root ]] && root=$(git worktree list --porcelain 2>/dev/null | sed -n '1s/^worktree //p')
-  [[ -z $root ]] && root=${FCP_ROOT:-$HOME/Projects}
+  [[ -z $root ]] && root=${FCP_ROOT:-$(_project_root)}
   root=${root%/}
   local -a skip=(--exclude .git --exclude node_modules --exclude .venv --exclude __pycache__ --exclude ".*cache" --exclude worktrees --exclude dist --exclude build)
   local -a files
