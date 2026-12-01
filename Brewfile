@@ -37,5 +37,8 @@ brew "tailwindcss-language-server"
 brew "vscode-langservers-extracted"
 brew "pyright"
 
+# Apps
+cask "iterm2"
+
 # Fonts (iTerm2 profile uses JetBrainsMono Nerd Font)
 cask "font-jetbrains-mono-nerd-font"
